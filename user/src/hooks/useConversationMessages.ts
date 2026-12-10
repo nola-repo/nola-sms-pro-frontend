@@ -110,6 +110,7 @@ interface DatabaseMessageRow {
     origin?: string;
     unisms_virtual_number_id?: string;
     unisms_txt_conversation_id?: string;
+    delivery_outcome?: 'confirmed' | 'rejected' | 'unknown' | string;
     retry_doc_id?: string;
     retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
     retry_count?: number;
