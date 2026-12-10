@@ -17,6 +17,7 @@ export interface NolaMessageDoc {
   sender_id: string;
   sender_name: string;
   status: 'Sending' | 'Pending' | 'Sent' | 'Failed' | string;
+  delivery_outcome?: 'confirmed' | 'rejected' | 'unknown' | string;
   origin?:
     | 'ghl_provider_preflight'
     | 'ghl_provider_retry_queued'
@@ -27,7 +28,7 @@ export interface NolaMessageDoc {
     | 'ghl_provider_failed'
     | string;
   retry_doc_id?: string;
-  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted';
+  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
   retry_count?: number;
   retry_max_attempts?: number;
   next_retry_at?: FirestoreTimestamp;
@@ -89,6 +90,7 @@ export interface FirestoreMessage {
   sender_id: string;
   sender_name?: string;
   status: string;
+  delivery_outcome?: 'confirmed' | 'rejected' | 'unknown' | string;
   batch_id?: string;
   recipient_key?: string;
   created_at: FirestoreTimestamp;
@@ -99,7 +101,7 @@ export interface FirestoreMessage {
   unisms_virtual_number_id?: string;
   unisms_txt_conversation_id?: string;
   retry_doc_id?: string;
-  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted';
+  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
   retry_count?: number;
   retry_max_attempts?: number;
   next_retry_at?: FirestoreTimestamp;
@@ -109,6 +111,7 @@ export interface FirestoreMessage {
   provider?: string;
   provider_error?: string | null;
   provider_status?: string;
+  provider_http_status?: number;
   provider_response?: string | Record<string, unknown> | null;
   provider_message_id?: string | null;
   provider_reference_id?: string | null;
@@ -162,6 +165,7 @@ export interface SmsLog {
   sender_id: string;
   sender_name?: string;
   status: string;
+  delivery_outcome?: 'confirmed' | 'rejected' | 'unknown' | string;
   date_created?: FirestoreTimestamp;
   source?: string;
   direction?: 'inbound' | 'outbound';
@@ -170,7 +174,7 @@ export interface SmsLog {
   location_id?: string;
   origin?: string;
   retry_doc_id?: string;
-  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted';
+  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
   retry_count?: number;
   retry_max_attempts?: number;
   next_retry_at?: FirestoreTimestamp;
@@ -180,6 +184,7 @@ export interface SmsLog {
   provider?: string;
   provider_error?: string | null;
   provider_status?: string;
+  provider_http_status?: number;
   provider_response?: string | Record<string, unknown> | null;
   provider_message_id?: string | null;
   provider_reference_id?: string | null;
@@ -201,6 +206,8 @@ export interface Message {
   senderName: string;
   direction?: 'inbound' | 'outbound';
   status: 'sending' | 'sent' | 'delivered' | 'failed' | 'received' | 'pending' | string;
+  deliveryOutcome?: 'confirmed' | 'rejected' | 'unknown' | string;
+  delivery_outcome?: 'confirmed' | 'rejected' | 'unknown' | string;
   from?: string;
   to?: string;
   date_received?: FirestoreTimestamp;
@@ -211,24 +218,26 @@ export interface Message {
   provider?: string;
   providerError?: string | null;
   providerStatus?: string;
+  providerHttpStatus?: number;
   providerResponse?: string | Record<string, unknown> | null;
   providerMessageId?: string | null;
   providerReferenceId?: string | null;
   // Retry queue fields
   origin?: string;
   retryDocId?: string;
-  retryStatus?: 'pending_retry' | 'processing' | 'completed' | 'exhausted';
+  retryStatus?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
   retryCount?: number;
   retryMaxAttempts?: number;
   nextRetryAt?: Date | null;
   lastRetryAt?: Date | null;
   retry_doc_id?: string;
-  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted';
+  retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
   retry_count?: number;
   retry_max_attempts?: number;
   next_retry_at?: FirestoreTimestamp;
   last_retry_at?: FirestoreTimestamp;
   provider_error?: string | null;
+  provider_http_status?: number;
   // GHL Sync fields
   ghlSyncQueued?: boolean;
   ghlSyncJobId?: string;

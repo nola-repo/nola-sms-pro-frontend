@@ -1140,7 +1140,7 @@ export const Composer: React.FC<ComposerProps> = ({
   };
 
   const renderMessageQuickActions = (msg: Message, recipient?: string) => {
-    if (msg.status !== "failed") return null;
+    if (msg.status !== "failed" || msg.deliveryOutcome === 'unknown' || msg.delivery_outcome === 'unknown' || msg.retryStatus === 'outcome_unknown' || msg.retry_status === 'outcome_unknown') return null;
 
     return (
       <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">

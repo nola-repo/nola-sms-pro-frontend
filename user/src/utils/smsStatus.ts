@@ -13,6 +13,8 @@ export type StatusInput =
       retry_max_attempts?: number;
       retryMaxAttempts?: number;
       origin?: string;
+      delivery_outcome?: string;
+      deliveryOutcome?: string;
       provider_error?: string | null;
       providerError?: string | null;
     };
@@ -30,6 +32,11 @@ export interface RetryBadgeInfo {
 export function smsStatusLabel(msg: StatusInput): string {
   const normStatus = String(msg.status || '').toLowerCase();
   const retryStatus = msg.retry_status || (msg as Partial<Message>).retryStatus;
+  const deliveryOutcome = msg.delivery_outcome || (msg as Partial<Message>).deliveryOutcome;
+
+  if (deliveryOutcome === 'unknown' || retryStatus === 'outcome_unknown') {
+    return 'Unconfirmed';
+  }
 
   if (normStatus === 'sent' || normStatus === 'delivered' || normStatus === 'success') {
     return 'Sent';
@@ -87,6 +94,16 @@ export function getRetryBadgeInfo(msg: StatusInput): RetryBadgeInfo {
   const normStatus = String(msg.status || '').toLowerCase();
   const retryStatus = msg.retry_status || (msg as Partial<Message>).retryStatus;
   const origin = msg.origin;
+  const deliveryOutcome = msg.delivery_outcome || (msg as Partial<Message>).deliveryOutcome;
+
+  if (deliveryOutcome === 'unknown' || retryStatus === 'outcome_unknown') {
+    return {
+      label: 'Unconfirmed',
+      tone: 'amber',
+      isRetrying: false,
+      tooltip: 'The provider did not confirm this send. Check provider records before retrying; the SMS may already have been accepted.',
+    };
+  }
 
   if (normStatus === 'sent' || normStatus === 'delivered' || normStatus === 'success') {
     return { label: 'Sent', tone: 'green', isRetrying: false };
@@ -98,7 +115,7 @@ export function getRetryBadgeInfo(msg: StatusInput): RetryBadgeInfo {
         label: 'Failed',
         tone: 'red',
         isRetrying: false,
-        tooltip: 'Retries exhausted. Credits were restored if billing was charged.',
+        tooltip: 'Retries stopped. Ambiguous sends are not automatically refunded; check provider records before retrying.',
       };
     }
     return { label: 'Failed', tone: 'red', isRetrying: false };

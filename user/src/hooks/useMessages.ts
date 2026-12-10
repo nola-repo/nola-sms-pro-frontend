@@ -50,7 +50,18 @@ export const useMessages = (phoneNumber: string | undefined) => {
                 }
                 return status as Message['status'];
             })(),
-            errorReason: log.error_reason,
+            deliveryOutcome: log.delivery_outcome,
+            delivery_outcome: log.delivery_outcome,
+            retryStatus: log.retry_status,
+            retry_status: log.retry_status,
+            errorReason: log.error_reason || log.provider_error || undefined,
+            origin: log.origin,
+            provider: log.provider,
+            providerError: log.provider_error,
+            provider_error: log.provider_error,
+            providerStatus: log.provider_status,
+            providerHttpStatus: log.provider_http_status,
+            provider_http_status: log.provider_http_status,
             providerMessageId: log.provider_message_id || log.provider_reference_id,
             providerReferenceId: log.provider_reference_id,
         };
@@ -133,6 +144,13 @@ export const useMessages = (phoneNumber: string | undefined) => {
                             sender_id: d.sender_id ?? 'NOLASMSPro',
                             sender_name: d.sender_name ?? null,
                             status: d.status ?? 'Sending',
+                            origin: d.origin ?? null,
+                            provider: d.provider ?? null,
+                            delivery_outcome: d.delivery_outcome,
+                            retry_status: d.retry_status ?? null,
+                            retry_doc_id: d.retry_doc_id ?? null,
+                            retry_count: d.retry_count ?? null,
+                            retry_max_attempts: d.retry_max_attempts ?? null,
                             date_created: d.date_created ?? null,
                             source: d.source ?? 'semaphore',
                             batch_id: d.batch_id ?? null,
@@ -140,8 +158,12 @@ export const useMessages = (phoneNumber: string | undefined) => {
                             credits_used: d.credits_used ?? 0,
                             conversation_id: d.conversation_id ?? null,
                             error_reason: d.error_reason ?? null,
+                            provider_error: d.provider_error ?? null,
+                            provider_status: d.provider_status ?? null,
+                            provider_response: d.provider_response ?? null,
                             provider_message_id: d.provider_message_id ?? null,
                             provider_reference_id: d.provider_reference_id ?? null,
+                            provider_http_status: d.provider_http_status ?? null,
                         } as SmsLog;
                     });
                     processAndMergeLogs(logs);

@@ -111,7 +111,7 @@ interface DatabaseMessageRow {
     unisms_virtual_number_id?: string;
     unisms_txt_conversation_id?: string;
     retry_doc_id?: string;
-    retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted';
+    retry_status?: 'pending_retry' | 'processing' | 'completed' | 'exhausted' | 'outcome_unknown';
     retry_count?: number;
     retry_max_attempts?: number;
     next_retry_at?: unknown;
@@ -121,6 +121,7 @@ interface DatabaseMessageRow {
     provider?: string;
     provider_error?: string | null;
     provider_status?: string;
+    provider_http_status?: number;
     provider_response?: string | Record<string, unknown> | null;
     provider_message_id?: string | null;
     provider_reference_id?: string | null;
@@ -191,9 +192,9 @@ export const useConversationMessages = (conversationId: string | undefined, reci
                 }
             }
 
-            const errorReason = row.error_reason || (
+            const errorReason = row.error_reason || row.provider_error || (
                 row.origin === 'retry_worker_exhausted'
-                    ? 'Retries exhausted. Credits were restored if billing was charged.'
+                    ? 'Retries stopped. Check the provider outcome before retrying or changing the message.'
                     : undefined
             );
 
@@ -214,6 +215,8 @@ export const useConversationMessages = (conversationId: string | undefined, reci
                     ? (row.from || row.number || "Contact")
                     : (row.sender_name || row.sender_id || "NOLASMSPro"),
                 status: status as Message["status"],
+                deliveryOutcome: row.delivery_outcome,
+                delivery_outcome: row.delivery_outcome,
 
                 batch_id: row.batch_id,
                 recipient_key: row.recipient_key,
@@ -239,6 +242,7 @@ export const useConversationMessages = (conversationId: string | undefined, reci
                 providerError: row.provider_error,
                 provider_error: row.provider_error,
                 providerStatus: row.provider_status,
+                providerHttpStatus: row.provider_http_status,
                 providerResponse: row.provider_response,
                 providerMessageId: row.provider_message_id || row.provider_reference_id,
                 providerReferenceId: row.provider_reference_id,
